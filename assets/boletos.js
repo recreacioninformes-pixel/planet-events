@@ -105,8 +105,10 @@
         var h = hoyLeon();
         fecha.min = iso(ev.desde && ev.desde > iso(h) ? new Date(ev.desde + "T12:00:00") : h);
         if (ev.hasta) fecha.max = ev.hasta;
-        // Propone el siguiente día con visita
-        for (var i = 0; i < 14; i++) {
+        var hint = fecha.closest("label").querySelector(".hint");
+        if (hint) hint.textContent = ev.horario + ". Tu boleto es válido solo ese día.";
+        // Propone el siguiente día con visita (si hoy ya cerró, desde mañana)
+        for (var i = h.getHours() >= 17 ? 1 : 0; i < 14; i++) {
           var d = new Date(h); d.setDate(h.getDate() + i);
           var dow = d.getDay() === 0 ? 7 : d.getDay();
           if (!ev.dias || ev.dias.indexOf(dow) >= 0) { fecha.value = iso(d); break; }
