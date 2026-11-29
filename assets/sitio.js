@@ -38,7 +38,7 @@
         entrada: { precio: 100, nota: "Acceso a la granja" },
         buffet: { dias: "Sábados y domingos, de 10:00 a.m. a 4:30 p.m.", adulto: 250, nino: 150, nota: "Incluye acceso a la granja" },
         gratis: "Menores de 3 años no pagan entrada ni buffet.",
-        compra: "https://soldout.ticketcity.mx/site/elegir/evento/granjaventura-leon/foro/granja-ventura"
+        compra: "/granjaventura/boletos/"
       },
       talleres: {
         titulo: "Talleres incluidos en tu boleto",
@@ -276,7 +276,7 @@
         '<div><p class="who">Buffet adulto</p><p class="pr num">' + money(v.buffet.adulto) + '</p><p class="what">' + esc(v.buffet.dias) + '</p></div>' +
         '<div><p class="who">Buffet niños</p><p class="pr num">' + money(v.buffet.nino) + '</p><p class="what">' + esc(v.buffet.nota) + '</p></div></div>' +
         '<p class="note">' + esc(v.gratis) + '</p>' +
-        '<a class="btn btn-main" style="margin-top:16px" href="' + v.compra + '" target="_blank" rel="noopener">Comprar accesos</a></section>';
+        '<a class="btn btn-main" style="margin-top:16px" href="' + v.compra + '">Comprar accesos</a></section>';
     }
     var talleres = "";
     if (d.talleres) {
