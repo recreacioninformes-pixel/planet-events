@@ -12,12 +12,13 @@
 
   var PASOS_ESCOLAR = ["Solicita una cotización.", "Comparte nombre de la escuela, fecha, número de alumnos y grado escolar.", "Agendamos tu visita.", "Realiza el anticipo para asegurar la fecha."];
 
-  /* Renta del salón: igual en todos los destinos infantiles (Granja Ventura, Dinoplaneta, Fut Experience, Jungle Kids).
+  /* Renta del salón: igual en todos los destinos infantiles (Granja Ventura, Dinoplaneta, Fut Experience, Jungle Kids, Space Museum).
+     Hoja de costos de noviembre 2026.
      Para cambiar el precio de todos, edita solo esta línea. */
-  var PRECIOS_RENTA = [["Lunes a jueves", 4000], ["Viernes y domingo", 5000], ["Sábado", 6000]];
+  var PRECIOS_RENTA = [["Lunes a jueves", 5000], ["Viernes y domingo", 6000], ["Sábado", 7000]];
 
   /* Precio de visitas escolares: igual en todos los destinos infantiles */
-  var PRECIOS_ESCOLARES = [["Boleto escolar", 90, "Viernes por la mañana · maestros gratis, 1 por cada 10 niños"]];
+  var PRECIOS_ESCOLARES = [["Escuela pública", 50, "Maestros no pagan"], ["Escuela privada", 70, "Maestros no pagan"]];
 
   var DESTINOS = [
     {
@@ -32,7 +33,7 @@
       mapa: "Granja Ventura, Blvd. Ibarrilla 96, León, Guanajuato",
       visita: {
         titulo: "Visita a la granja",
-        horario: "Solo sábados y domingos, de 9:00 a.m. a 6:00 p.m.",
+        horario: "Viernes de 2:00 a 6:00 p.m. · sábados y domingos de 9:00 a.m. a 6:00 p.m.",
         reservacion: { dias: "Lunes a jueves", texto: "Previa reservación", nota: "Agenda tu visita con anticipación" },
         entrada: { precio: 100, nota: "Acceso a la granja" },
         buffet: { dias: "Sábados y domingos, de 10:00 a.m. a 4:30 p.m.", adulto: 250, nino: 150, nota: "Incluye acceso a la granja" },
@@ -108,10 +109,13 @@
       }
     },
     {
-      id: "sm", apertura: true, video: ["assets/video/sm.mp4", "assets/video/sm.jpg"], logo: "assets/logos/sm-icon.jpg", banner: "assets/logos/sm-banner.jpg", bg: "rgb(252,248,237)", color: "--c-sm", nombre: "Space Museum", tag: "Próximamente",
-      proximamente: true,                                                              // POR DEFINIR: descripción, capacidad, precios, qué incluye, dirección y visitas escolares
-      descripcion: "Muy pronto compartiremos toda la información de este destino: precios, qué incluye y visitas escolares.",
-      capacidad: "", galeria: [], precios: [], incluye: [], nota: "", direccion: null, escolar: null
+      id: "sm", apertura: true, video: ["assets/video/sm.mp4", "assets/video/sm.jpg"], logo: "assets/logos/sm-icon.jpg", banner: "assets/logos/sm-banner.jpg", bg: "rgb(252,248,237)", color: "--c-sm", nombre: "Space Museum", tag: "Salón temático espacial",
+      // POR DEFINIR: dirección y fotos
+      descripcion: "Salón temático espacial para fiestas infantiles y visitas escolares. Muy pronto compartiremos fotos y ubicación.",
+      capacidad: "Hasta 50 personas", galeria: [], precios: PRECIOS_RENTA,
+      incluye: ["5 horas de evento, 1 de montaje y 1 de desmontaje", "Mobiliario", "Limpieza del espacio", "Productos para baños", "Personal de apoyo"],
+      nota: "", direccion: null,
+      escolar: { destacados: [], texto: "Recibimos grupos escolares para vivir una experiencia de aprendizaje y diversión en el espacio.", paquetes: PRECIOS_ESCOLARES, beneficios: [] }
     }
   ];
 
@@ -139,7 +143,7 @@
       capacidad: "Hasta 70 personas",
       ideal: ["Desayunos y brunch", "Cumpleaños y eventos familiares", "Eventos sociales", "Eventos empresariales"],
       galeria: [["assets/tm/1.jpg", "Terraza Magnolia"], ["assets/tm/2.jpg", "Terraza Magnolia"], ["assets/tm/3.jpg", "Terraza Magnolia"]], galAspect: "3 / 4",
-      precios: [["Lunes a jueves", 4000], ["Viernes y domingo", 4500], ["Sábados", 5000]],
+      precios: [["Lunes a jueves", 5000], ["Viernes y domingo", 5500], ["Sábado", 6000]],
       incluye: ["5 horas de evento", "1 hora de montaje", "1 hora de desmontaje", "Mobiliario para 70 personas", "Limpieza antes y después del evento", "Productos para baños", "Una persona de apoyo y supervisión"],
       nota: "Horario límite: 12:00 a.m.",
       direccion: "Pedro Moreno 243A, Zona Centro, León, Guanajuato.",
@@ -154,6 +158,18 @@
           ["Premium Magnolia", 290, ["Filete de res o salmón al grill", "Ensalada mixta", "Puré de papa", "Espárragos", "Café o postre del día"]]
         ]
       }
+    },
+    {
+      id: "calzada211", adulto: true, color: "--c-tmu", bg: "var(--c-tmu)", ini: "TC", nombre: "Terraza Calzada 211", tag: "Frente a la Calzada",
+      descripcion: "Terraza frente a la Calzada de los Héroes, ideal para desayunos, talleres y eventos especiales.",
+      capacidad: "Hasta 40 personas",
+      ideal: ["Desayunos y brunch", "Talleres", "Eventos especiales", "Cumpleaños y eventos familiares"],
+      galeria: [],   // FOTOS: agregar aquí ["assets/<carpeta>/1.jpg", "Terraza Calzada 211"]
+      precios: [["Lunes a jueves", 7000], ["Viernes y domingo", 7500], ["Sábado", 8000]],
+      incluye: ["5 horas de evento", "1 hora de montaje", "1 hora de desmontaje", "Mobiliario para 40 personas", "Limpieza antes y después del evento", "Productos para baños", "Una persona de apoyo y supervisión"],
+      nota: "",
+      direccion: "Calzada de los Héroes 211, Zona Centro, León, Guanajuato.",
+      mapa: "Calzada de los Héroes 211, Zona Centro, León, Guanajuato"
     },
     {
       id: "mural", adulto: true, color: "--c-tmu", bg: "var(--c-tmu)", ini: "TM", nombre: "Terraza Mural", tag: "Celebra en un espacio con historia",
@@ -190,7 +206,8 @@
   document.getElementById("ad-grid").innerHTML = ADULTOS.map(function (d) {
     var min = Math.min.apply(null, d.precios.map(function (p) { return p[1]; }));
     return '<a class="dcard" href="#' + d.id + '" style="--c:var(' + d.color + ')" aria-label="Ver ' + esc(d.nombre) + '">' +
-      '<div class="pic"><img src="' + d.galeria[0][0] + '" alt="' + esc(d.nombre) + '" loading="lazy"></div>' +
+      (d.galeria.length ? '<div class="pic"><img src="' + d.galeria[0][0] + '" alt="' + esc(d.nombre) + '" loading="lazy"></div>'
+        : '<div class="pic logo" style="background:' + d.bg + '"><span style="font:700 44px/1 var(--font-display, sans-serif);color:#fff">' + esc(d.ini || "") + '</span></div>') +
       '<div class="in"><h3>' + esc(d.nombre) + '</h3><p class="tag">' + esc(d.tag) + '</p>' +
       '<div class="meta"><span class="from num">Desde ' + money(min) + '</span><span class="chip">' + esc(d.capacidad.replace("Hasta ", "")) + '</span><span class="more">Ver terraza →</span></div></div></a>';
   }).join("") +
@@ -292,8 +309,7 @@
           (d.ideal ? '<div class="chips">' + d.ideal.map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join("") + '</div>' : "") +
           '<div class="chips"><span class="chip">' + esc(d.capacidad) + '</span><span class="chip">5 horas de evento</span>' + (d.nota ? '<span class="chip">' + esc(d.nota.replace(/\.$/, "")) + '</span>' : "") + '</div>' +
           '<div class="box"><h2>Renta del salón</h2>' + prices +
-            (d.adulto ? '<p class="note">Anticipo del 50% de la renta para apartar; horas extra y servicios adicionales se pagan completos al apartar. Liquidación 7 días antes del evento.</p>'
-              : '<p class="note">Hora extra ' + money(HORA_EXTRA) + '. Anticipo del 50% para apartar y liquidación 7 días antes del evento.</p>') +
+            '<p class="note">Hora extra ' + money(HORA_EXTRA) + '. Se aparta con el 50% de la renta (y 50% de decoración y servicios); se liquida 7 días antes del evento. Precios en pesos mexicanos; IVA adicional si requieres factura.</p>' +
             '<a class="btn btn-main" href="' + wa("Hola, me interesa rentar " + d.nombre + ". ¿Me pasan disponibilidad y cotización?") + '" target="_blank" rel="noopener">Cotizar ' + esc(d.nombre) + '</a></div>' +
         '</div>' +
       '</div>' +
