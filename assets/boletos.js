@@ -22,7 +22,7 @@
   var err = form.querySelector(".err");
   var campos = form.querySelector(".rf-grid");
   var pie = form.querySelector(".compra");
-  var ev = null, precios = [], cant = {};
+  var ev = null, precios = [], cant = {}, irADia = null;
   var fmt = function (n) { return "$" + Number(n).toLocaleString("es-MX", { maximumFractionDigits: 2 }); };
   var $ = function (n) { return form.elements[n]; };
   var cabeza = function () { return { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY, "Content-Type": "application/json" }; };
@@ -44,7 +44,7 @@
       row.classList.toggle("off", !vale(p));
       row.querySelector("output").value = cant[p.tipo] || 0;
       row.querySelector(".menos").disabled = !(cant[p.tipo] > 0);
-      row.querySelector(".mas").disabled = n >= MAX || !vale(p);
+      row.querySelector(".mas").disabled = n >= MAX || (!vale(p) && !irADia);
     });
     n = piezas();
     totalEl.textContent = fmt(subtotal() + cargo());
@@ -88,7 +88,7 @@
       var css = document.createElement("style");
       css.id = "dias-css";
       css.textContent =
-        ".dias-box{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}" +
+        ".dias-box{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;margin-bottom:16px}" +
         ".dias{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:8px}" +
         ".dia{font:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 6px;border:1.5px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;" +
         "transition:background-color .16s ease-out,color .16s ease-out,transform .12s ease-out}" +
@@ -167,7 +167,18 @@
     }
     box.appendChild(fecha);
     if (hint) box.appendChild(hint);
-    label.replaceWith(box);
+    label.remove();
+    tk.parentNode.insertBefore(box, tk);   // primero el día, luego los boletos
+    // Si el boleto no aplica al día marcado, brinca al siguiente día en que sí aplica
+    irADia = function (diasValidos) {
+      var actual = fecha.value || "";
+      var sig = fechas.filter(function (x) { return x.f >= actual && diasValidos.indexOf(x.dow) >= 0; })[0] ||
+                fechas.filter(function (x) { return diasValidos.indexOf(x.dow) >= 0; })[0];
+      if (!sig) return;
+      var n = fechas.indexOf(sig);
+      if (botones[n].hidden) botones.forEach(function (b) { b.hidden = false; });
+      elegir(sig.f);
+    };
     if (fechas.length) elegir(fechas[0].f);
   }
 
@@ -188,7 +199,10 @@
       row.querySelector("span").textContent = fmt(p.precio) + " por boleto" + (Number(p.cargo) > 0 ? " + " + fmt(p.cargo) + " de cargo por servicio" : "") +
         (p.dias ? " · solo " + p.dias.map(function (d) { return DIAS[d]; }).join(" y ") : "");
       row.querySelector(".menos").addEventListener("click", function () { cant[p.tipo] = Math.max(0, cant[p.tipo] - 1); pintar(); });
-      row.querySelector(".mas").addEventListener("click", function () { if (piezas() < MAX && vale(p)) { cant[p.tipo]++; pintar(); } });
+      row.querySelector(".mas").addEventListener("click", function () {
+        if (!vale(p) && irADia) irADia(p.dias);   // p. ej. buffet con viernes marcado: pasa al sábado
+        if (piezas() < MAX && vale(p)) { cant[p.tipo]++; pintar(); }
+      });
       tk.appendChild(row);
     });
     var fecha = $("fecha");
