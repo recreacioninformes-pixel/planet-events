@@ -79,6 +79,98 @@
     btn.replaceWith(wa);
   }
 
+  // Botones con los próximos días abiertos (en lugar del calendario, que deja escoger días cerrados)
+  var MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  var CORTO = ["", "lun", "mar", "mié", "jue", "vie", "sáb", "dom"];
+  var VISIBLES = 6, MAX_FECHAS = 24;
+  function selectorDias(fecha, h) {
+    if (!document.getElementById("dias-css")) {
+      var css = document.createElement("style");
+      css.id = "dias-css";
+      css.textContent =
+        ".dias-box{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}" +
+        ".dias{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:8px}" +
+        ".dia{font:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 6px;border:1.5px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;" +
+        "transition:background-color .16s ease-out,color .16s ease-out,transform .12s ease-out}" +
+        ".dia small{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;opacity:.75}" +
+        ".dia b{font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}" +
+        ".dia:active{transform:scale(.96)}" +
+        ".dia:focus-visible{outline:none;box-shadow:0 0 0 3px #F6C65B}" +
+        ".dia[aria-pressed=true]{background:var(--ink);color:var(--paper)}" +
+        "@media (hover:hover){.dia:hover:not([aria-pressed=true]){background:var(--band,#f3efe6)}}" +
+        ".dias-mas{align-self:flex-start;font:inherit;font-size:13.5px;font-weight:600;background:none;border:0;padding:4px 0;text-decoration:underline;cursor:pointer;color:var(--ink)}" +
+        "@media (prefers-reduced-motion:reduce){.dia{transition:none}}";
+      document.head.appendChild(css);
+    }
+    var label = fecha.closest("label");
+    var hint = label.querySelector(".hint");
+    var box = document.createElement("div");
+    box.className = label.className + " dias-box";
+    var tit = document.createElement("span");
+    tit.id = "dias-tit";
+    tit.textContent = "Día de tu visita";
+    var lista = document.createElement("div");
+    lista.className = "dias";
+    lista.setAttribute("role", "group");
+    lista.setAttribute("aria-labelledby", "dias-tit");
+    lista.style.setProperty("--cols", Math.min(ev.dias.length, 4));
+
+    // Próximos días abiertos (si hoy ya cerró, desde mañana), dentro de desde/hasta
+    var fechas = [];
+    for (var i = h.getHours() >= 17 ? 1 : 0; i < 120 && fechas.length < MAX_FECHAS; i++) {
+      var d = new Date(h); d.setDate(h.getDate() + i);
+      var f = iso(d);
+      if (ev.desde && f < ev.desde) continue;
+      if (ev.hasta && f > ev.hasta) break;
+      var dow = d.getDay() === 0 ? 7 : d.getDay();
+      if (ev.dias.indexOf(dow) >= 0) fechas.push({ f: f, d: d, dow: dow, i: i });
+    }
+
+    var botones = fechas.map(function (x, n) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dia";
+      b.hidden = n >= VISIBLES;
+      var arriba = x.i === 0 ? "hoy" : x.i === 1 ? "mañana" : CORTO[x.dow];
+      b.innerHTML = "<small></small><b></b><small></small>";
+      b.children[0].textContent = arriba;
+      b.children[1].textContent = x.d.getDate();
+      b.children[2].textContent = MESES[x.d.getMonth()];
+      b.setAttribute("aria-label", DIAS[x.dow] + " " + x.d.getDate() + " de " + MESES[x.d.getMonth()]);
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () { elegir(x.f); err.hidden = true; });
+      lista.appendChild(b);
+      return b;
+    });
+    function elegir(f) {
+      fecha.value = f;
+      botones.forEach(function (b, n) { b.setAttribute("aria-pressed", String(fechas[n].f === f)); });
+      pintar();
+    }
+
+    fecha.type = "hidden";
+    box.appendChild(tit);
+    if (!fechas.length) {
+      var nada = document.createElement("p");
+      nada.className = "est";
+      nada.textContent = "Por ahora no hay fechas disponibles. Escríbenos por WhatsApp.";
+      box.appendChild(nada);
+    }
+    box.appendChild(lista);
+    if (fechas.length > VISIBLES) {
+      var mas = document.createElement("button");
+      mas.type = "button";
+      mas.className = "dias-mas";
+      mas.textContent = "Ver más fechas";
+      mas.addEventListener("click", function () { botones.forEach(function (b) { b.hidden = false; }); mas.remove(); });
+      box.appendChild(mas);
+    }
+    box.appendChild(fecha);
+    if (hint) box.appendChild(hint);
+    label.replaceWith(box);
+    if (fechas.length) elegir(fechas[0].f);
+  }
+
   function armar() {
     if (!ev) { tk.innerHTML = '<p class="est">No encontramos este destino. Escríbenos al <a href="https://wa.me/524772858643">477 285 8643</a>.</p>'; return; }
     if (!ev.venta_abierta || !precios.length) return proximamente();
@@ -107,17 +199,15 @@
         if (ev.hasta) fecha.max = ev.hasta;
         var hint = fecha.closest("label").querySelector(".hint");
         if (hint) hint.textContent = ev.horario + ". Tu boleto es válido solo ese día.";
-        // Propone el siguiente día con visita (si hoy ya cerró, desde mañana)
-        for (var i = h.getHours() >= 17 ? 1 : 0; i < 14; i++) {
-          var d = new Date(h); d.setDate(h.getDate() + i);
-          var dow = d.getDay() === 0 ? 7 : d.getDay();
-          if (!ev.dias || ev.dias.indexOf(dow) >= 0) { fecha.value = iso(d); break; }
+        if (ev.dias && ev.dias.length) {
+          // Se compra cualquier día de la semana, pero solo se puede ELEGIR un día abierto
+          selectorDias(fecha, h);
+        } else {
+          // Sin días fijos: propone hoy (o mañana si ya es tarde)
+          var d = new Date(h); if (h.getHours() >= 17) d.setDate(h.getDate() + 1);
+          fecha.value = iso(d);
+          fecha.addEventListener("change", pintar);
         }
-        fecha.addEventListener("change", function () {
-          var d = diaElegido();
-          if (d && ev.dias && ev.dias.indexOf(d) < 0) falla("Ese día no hay visitas. Horario: " + ev.horario + ".", fecha);
-          pintar();
-        });
       } else {
         fecha.closest("label").hidden = true;
       }
