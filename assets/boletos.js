@@ -182,6 +182,13 @@
     if (fechas.length) elegir(fechas[0].f);
   }
 
+  // "solo viernes, sábado y domingo"
+  function soloDias(d) {
+    if (!d || !d.length || d.length >= 7) return "";
+    var n = d.map(function (x) { return DIAS[x]; });
+    return " · solo " + (n.length > 1 ? n.slice(0, -1).join(", ") + " y " + n[n.length - 1] : n[0]);
+  }
+
   function armar() {
     if (!ev) { tk.innerHTML = '<p class="est">No encontramos este destino. Escríbenos al <a href="https://wa.me/524772858643">477 285 8643</a>.</p>'; return; }
     if (!ev.venta_abierta || !precios.length) return proximamente();
@@ -197,7 +204,7 @@
         '<div class="step"><button type="button" class="menos" aria-label="Quitar uno">−</button><output aria-live="polite">0</output><button type="button" class="mas" aria-label="Agregar uno">+</button></div>';
       row.querySelector("b").textContent = p.descripcion || p.tipo;
       row.querySelector("span").textContent = fmt(p.precio) + " por boleto" + (Number(p.cargo) > 0 ? " + " + fmt(p.cargo) + " de cargo por servicio" : "") +
-        (p.dias ? " · solo " + p.dias.map(function (d) { return DIAS[d]; }).join(" y ") : "");
+        soloDias(p.dias || ev.dias);
       row.querySelector(".menos").addEventListener("click", function () { cant[p.tipo] = Math.max(0, cant[p.tipo] - 1); pintar(); });
       row.querySelector(".mas").addEventListener("click", function () {
         if (!vale(p) && irADia) irADia(p.dias);   // p. ej. buffet con viernes marcado: pasa al sábado
