@@ -22,7 +22,8 @@
   var err = form.querySelector(".err");
   var campos = form.querySelector(".rf-grid");
   var pie = form.querySelector(".compra");
-  var ev = null, precios = [], cant = {}, irADia = null;
+  var ev = null, precios = [], cant = {}, irADia = null, cierres = [];
+  var CORTE = Number(form.getAttribute("data-corte")) || 17;   // desde esta hora ya no se vende para hoy
   var fmt = function (n) { return "$" + Number(n).toLocaleString("es-MX", { maximumFractionDigits: 2 }); };
   var $ = function (n) { return form.elements[n]; };
   var cabeza = function () { return { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY, "Content-Type": "application/json" }; };
@@ -117,11 +118,12 @@
 
     // Próximos días abiertos (si hoy ya cerró, desde mañana), dentro de desde/hasta
     var fechas = [];
-    for (var i = h.getHours() >= 17 ? 1 : 0; i < 120 && fechas.length < MAX_FECHAS; i++) {
+    for (var i = h.getHours() >= CORTE ? 1 : 0; i < 120 && fechas.length < MAX_FECHAS; i++) {
       var d = new Date(h); d.setDate(h.getDate() + i);
       var f = iso(d);
       if (ev.desde && f < ev.desde) continue;
       if (ev.hasta && f > ev.hasta) break;
+      if (cerrado(f)) continue;   // días de cierre (boletera_cierres)
       var dow = d.getDay() === 0 ? 7 : d.getDay();
       if (ev.dias.indexOf(dow) >= 0) fechas.push({ f: f, d: d, dow: dow, i: i });
     }
@@ -182,6 +184,8 @@
     if (fechas.length) elegir(fechas[0].f);
   }
 
+  function cerrado(f) { return cierres.some(function (c) { return f >= c.desde && f <= c.hasta; }); }
+
   // "solo viernes, sábado y domingo"
   function soloDias(d) {
     if (!d || !d.length || d.length >= 7) return "";
@@ -204,7 +208,7 @@
         '<div class="step"><button type="button" class="menos" aria-label="Quitar uno">−</button><output aria-live="polite">0</output><button type="button" class="mas" aria-label="Agregar uno">+</button></div>';
       row.querySelector("b").textContent = p.descripcion || p.tipo;
       row.querySelector("span").textContent = fmt(p.precio) + " por boleto" + (Number(p.cargo) > 0 ? " + " + fmt(p.cargo) + " de cargo por servicio" : "") +
-        soloDias(p.dias || ev.dias);
+        soloDias(ev.pide_fecha ? p.dias : (p.dias || ev.dias));   // con selector de día no hace falta repetirlo
       row.querySelector(".menos").addEventListener("click", function () { cant[p.tipo] = Math.max(0, cant[p.tipo] - 1); pintar(); });
       row.querySelector(".mas").addEventListener("click", function () {
         if (!vale(p) && irADia) irADia(p.dias);   // p. ej. buffet con viernes marcado: pasa al sábado
@@ -225,7 +229,7 @@
           selectorDias(fecha, h);
         } else {
           // Sin días fijos: propone hoy (o mañana si ya es tarde)
-          var d = new Date(h); if (h.getHours() >= 17) d.setDate(h.getDate() + 1);
+          var d = new Date(h); if (h.getHours() >= CORTE) d.setDate(h.getDate() + 1);
           fecha.value = iso(d);
           fecha.addEventListener("change", pintar);
         }
@@ -237,8 +241,14 @@
     pintar();
   }
 
+  // Días de cierre: si no cargan, la base de todos modos rechaza esas fechas al pagar
+  var pideCierres = fetch(SUPABASE_URL + "/rest/v1/boletera_cierres?select=desde,hasta&evento=eq." + encodeURIComponent(EVENTO), { headers: cabeza() })
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (d) { cierres = Array.isArray(d) ? d : []; })
+    .catch(function () { cierres = []; });
   fetch(SUPABASE_URL + "/rest/v1/rpc/boletera_evento_publico", { method: "POST", headers: cabeza(), body: JSON.stringify({ p_evento: EVENTO }) })
     .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+    .then(function (d) { return pideCierres.then(function () { return d; }); })
     .then(function (d) { ev = d; precios = (d && d.precios) || []; armar(); })
     .catch(function () { tk.innerHTML = '<p class="est">No pudimos cargar los precios. Recarga la página o escríbenos al <a href="https://wa.me/524772858643">477 285 8643</a>.</p>'; });
 
@@ -259,6 +269,7 @@
     if (!piezas()) return falla("Elige al menos un boleto.");
     if (ev.pide_fecha && !fecha) return falla("Elige el día de tu visita.", $("fecha"));
     if (fecha && ev.dias && ev.dias.indexOf(isodow(fecha)) < 0) return falla("Ese día no hay visitas. Horario: " + ev.horario + ".", $("fecha"));
+    if (fecha && cerrado(fecha)) return falla("Ese día " + ev.nombre + " está cerrada. Elige otra fecha.", $("fecha"));
     if (nombre.length < 2) return falla("Escribe tu nombre.", $("nombre"));
     if (tel.length !== 10) return falla("Escribe tu WhatsApp a 10 dígitos.", $("telefono"));
     if (correo && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) return falla("Revisa tu correo.", $("correo"));
