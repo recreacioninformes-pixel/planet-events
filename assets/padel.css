@@ -1,0 +1,42 @@
+/* Apartado de South Point Padel Club en el inicio */
+.sp-band { position: relative; overflow: hidden; display: grid; grid-template-columns: 220px 1fr; gap: 28px; align-items: center; margin-block: 20px 8px; padding: 26px 30px; background: #24593C; color: #F8F4EB; border: 1.5px solid var(--ink); border-radius: 26px; box-shadow: 6px 6px 0 var(--ink); scroll-margin-top: 80px; }
+/* Líneas de cancha de fondo */
+.sp-band::before { content: ""; position: absolute; inset: 14px; pointer-events: none; border: 2px solid rgba(248, 244, 235, .16); border-radius: 16px;
+  background: linear-gradient(90deg, transparent calc(50% - 1px), rgba(248, 244, 235, .16) calc(50% - 1px), rgba(248, 244, 235, .16) calc(50% + 1px), transparent calc(50% + 1px)),
+              linear-gradient(0deg, transparent calc(50% - 1px), rgba(248, 244, 235, .1) calc(50% - 1px), rgba(248, 244, 235, .1) calc(50% + 1px), transparent calc(50% + 1px)); }
+.sp-band > * { position: relative; }
+
+/* Sello (si existe /assets/padel/logo.png se muestra la imagen) */
+.sp-logo { aspect-ratio: 1; border-radius: 50%; background: var(--paper); border: 1.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); transform: rotate(-4deg); display: grid; place-items: center; padding: 10px; }
+.sp-logo img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+.sp-seal { width: 100%; height: 100%; border-radius: 50%; background: #24593C; border: 3px double #F8F4EB; display: grid; place-content: center; text-align: center; color: #F8F4EB; gap: 4px; }
+.sp-seal .ball { width: 38px; height: 38px; margin: 0 auto 4px; border-radius: 50%; background: #D9EE4B; border: 1.5px solid var(--ink); position: relative; overflow: hidden; }
+.sp-seal .ball::after { content: ""; position: absolute; inset: -40% 30%; border: 2px solid rgba(255,255,255,.9); border-radius: 50%; }
+.sp-seal b { font: 700 30px/0.95 var(--font-display); letter-spacing: -0.01em; }
+.sp-seal small { font: 600 11px/1 var(--font-display); letter-spacing: .2em; text-transform: uppercase; opacity: .9; }
+
+.sp-kick { display: inline-block; font: 600 12px/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; background: #D9EE4B; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; padding: 6px 12px; }
+.sp-band h2 { margin-top: 12px; font-size: clamp(28px, 4.2vw, 44px); font-weight: 700; letter-spacing: -0.02em; color: #fff; }
+.sp-band p { margin-top: 8px; opacity: .95; }
+.sp-facts { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 680px; }
+.sp-facts li { background: rgba(248, 244, 235, .1); border: 1.5px solid rgba(248, 244, 235, .55); border-radius: 14px; padding: 10px 14px; }
+.sp-facts small { display: block; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+.sp-facts b { display: block; font: 700 17px/1.25 var(--font-display); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.sp-facts span { display: block; font-size: 14px; opacity: .9; }
+.sp-amen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding: 0; list-style: none; }
+.sp-amen li { font-size: 14px; border: 1.5px solid rgba(248, 244, 235, .55); border-radius: 999px; padding: 5px 12px; }
+.sp-band .sp-ev { display: inline-block; margin-top: 14px; background: #D9EE4B; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 14px; opacity: 1; }
+.sp-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.sp-cta .btn { transition: transform .15s ease-out; }
+.sp-cta .btn:active { transform: scale(.97); }
+.sp-main { background: #D9EE4B; color: var(--ink); border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.sp-sec { background: var(--paper); color: var(--ink); border-color: var(--ink); }
+.sp-dir { margin-top: 12px; font-size: 14px; opacity: .85; }
+.sp-dir a { color: inherit; }
+@media (max-width: 760px) {
+  .sp-band { grid-template-columns: 1fr; padding: 20px; gap: 16px; text-align: center; }
+  .sp-logo { width: min(180px, 56%); margin: 0 auto; }
+  .sp-facts { grid-template-columns: 1fr; text-align: left; }
+  .sp-amen { justify-content: center; }
+  .sp-cta { flex-direction: column; }
+}

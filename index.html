@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="/assets/sitio.css?v=20261110b">
 <link rel="stylesheet" href="/assets/aldea.css?v=20261113">
 <link rel="stylesheet" href="/assets/intro.css">
+<link rel="stylesheet" href="/assets/padel.css?v=20261214">
 <link rel="preload" as="image" href="/assets/intro/planeta.webp">
 
 </head>
@@ -29,6 +30,7 @@
     <nav aria-label="Secciones">
       <a href="#inicio">Inicio</a>
       <a href="#aldea">Aldea Navideña</a>
+      <a href="#padel">Pádel</a>
       <a href="#infantiles">Destinos infantiles</a>
       <a href="#adultos">Eventos sociales y empresariales</a>
       <a href="#servicios">Servicios</a>
@@ -65,6 +67,44 @@
       if (n >= new Date(b.getAttribute("data-hasta"))) { b.remove(); var l = document.querySelector('a[href="#aldea"]'); if (l) l.remove(); return; }
       var p = b.querySelector("[data-preventa-hasta]");
       if (p && n >= new Date(p.getAttribute("data-preventa-hasta"))) p.remove();
+    })();
+  </script>
+
+
+  <!-- ============ SOUTH POINT PADEL CLUB ============ -->
+  <section class="sp-band" id="padel" aria-labelledby="t-padel">
+    <div class="sp-logo">
+      <div class="sp-seal" aria-hidden="true"><span class="ball"></span><b>South<br>Point</b><small>Padel Club</small></div>
+    </div>
+    <div class="sp-txt">
+      <span class="sp-kick">● Nuevo · Pádel en León</span>
+      <h2 id="t-padel">South Point Padel Club</h2>
+      <p>Renta cancha y juega con tus amigos en la zona sur de León, por Mayorazgo.</p>
+      <ul class="sp-facts">
+        <li><small>Canchas</small><b>3 canchas</b><span>de pádel</span></li>
+        <li><small>Precio</small><b>$399 la hora</b><span>por cancha</span></li>
+        <li><small>Horario</small><b>5 a 11 pm</b><span>Mañanas con reservación</span></li>
+      </ul>
+      <ul class="sp-amen" aria-label="Amenidades">
+        <li>☕ Cafetería</li><li>🚗 Estacionamiento</li><li>🚿 Regaderas</li>
+      </ul>
+      <p class="sp-ev" data-hasta="2027-01-10T00:00:00-06:00"><b>Sábado 9 de enero:</b> reinauguración con retas gratis. Confirma tu lugar por WhatsApp.</p>
+      <div class="sp-cta">
+        <a class="btn sp-main" href="https://wa.me/528147340724?text=Hola%2C%20quiero%20reservar%20una%20cancha%20en%20South%20Point%20Padel%20Club" target="_blank" rel="noopener">Reservar por WhatsApp</a>
+        <a class="btn sp-sec" href="https://www.google.com/maps/search/?api=1&query=Sarmiento+209%2C+San+Jos%C3%A9+el+Alto%2C+37545+Le%C3%B3n%2C+Gto." target="_blank" rel="noopener">Cómo llegar</a>
+      </div>
+      <p class="sp-dir">Sarmiento 209, San José el Alto, León, Gto. · WhatsApp <a class="num" href="tel:+528147340724">81 4734 0724</a></p>
+    </div>
+  </section>
+  <script>
+    (function () {
+      var b = document.getElementById("padel"), n = new Date();
+      var ev = b.querySelector(".sp-ev[data-hasta]");
+      if (ev && n >= new Date(ev.getAttribute("data-hasta"))) ev.remove();
+      /* Si subes el logo a /assets/padel/logo.png, se usa en lugar del sello */
+      var img = new Image();
+      img.onload = function () { var l = b.querySelector(".sp-logo"); l.innerHTML = ""; img.alt = "South Point Padel Club"; l.appendChild(img); };
+      img.src = "/assets/padel/logo.png";
     })();
   </script>
 
